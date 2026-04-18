@@ -1,0 +1,172 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  background:
+    radial-gradient(circle at top, #1d2540 0%, #0f1324 55%, #090b14 100%);
+  color: #f4f7ff;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+header h1 {
+  margin-bottom: 8px;
+  font-size: 2.2rem;
+  letter-spacing: 0.04em;
+}
+
+header p {
+  margin: 0;
+  color: #c8d2f0;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 1.25rem;
+}
+
+.core-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+canvas {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(120, 170, 255, 0.18), transparent 35%),
+    radial-gradient(circle at 70% 80%, rgba(255, 0, 180, 0.12), transparent 30%),
+    rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-panel {
+  min-height: 100%;
+}
+
+.analysis-box {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 16px;
+  line-height: 1.8;
+}
+
+.analysis-box p {
+  margin: 0 0 10px;
+  color: #e7edff;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #e9efff;
+}
+
+input,
+textarea,
+button {
+  width: 100%;
+  font-size: 1rem;
+  border-radius: 12px;
+}
+
+input,
+textarea {
+  padding: 12px;
+  color: #f4f7ff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #aab4d6;
+}
+
+button {
+  padding: 12px;
+  border: none;
+  background: linear-gradient(135deg, #6fa6ff, #9a6cff, #ff5bbd);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.record-item {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.record-item h3 {
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+}
+
+.record-item p {
+  margin: 4px 0;
+  color: #dbe4ff;
+}
+
+.delete-btn {
+  margin-top: 10px;
+  background: linear-gradient(135deg, #ff667d, #ff4e8f);
+}
+
+.empty-message {
+  color: #aeb8d6;
+}
+
+@media (max-width: 900px) {
+  .core-layout {
+    grid-template-columns: 1fr;
+  }
+}

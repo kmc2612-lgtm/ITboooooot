@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emotion Core</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg1: #07111f;
+      --bg2: #0d1a2e;
+      --panel: rgba(255,255,255,0.06);
+      --panel-border: rgba(255,255,255,0.10);
+      --text-main: #f4f8ff;
+      --text-sub: #a9b6d3;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top, #173358 0%, #0b1730 40%, #050b16 100%);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 110px;
+    }
+
+    .top-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .top-header h1 {
+      margin: 0 0 8px;
+      font-size: 2.2rem;
+      letter-spacing: 0.06em;
+    }
+
+    .top-header p {
+      margin: 0;
+      color: var(--text-sub);
+    }
+
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-core-area {
+      position: relative;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    #emotionCanvas {
+      width: 100%;
+      max-width: 980px;
+      height: auto;
+      display: block;
+      background: transparent;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .core-label {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .small-label {
+      margin: 0 0 6px;
+      color: #91a6d8;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .core-label h2 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .core-label p {
+      margin: 0;
+      color: #d5e0fa;
+      line-height: 1.7;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .panel-subtext {
+      margin: 0 0 16px;
+      color: var(--text-sub);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      border-radius: 14px;
+      font-size: 1rem;
+    }
+
+    input, textarea {
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #8ea0c7;
+    }
+
+    button {
+      padding: 13px;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4ea8ff, #8c67ff, #ff5fb2);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+
+    .analysis-text p {
+      margin: 0 0 10px;
+      line-height: 1.7;
+      color: #dce6ff;
+    }
+
+    .mypage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .status-card {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .status-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+
+    .status-card p {
+      margin: 0;
+      color: #d6e0fa;
+      line-height: 1.7;
+    }
+
+    .record-item {
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .record-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .record-item p {
+      margin: 4px 0;
+      color: #d9e4ff;
+    }
+
+    .delete-btn {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #ff6a7f, #ff4ba0);
+    }
+
+    .empty-message {
+      color: var(--text-sub);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(640px, calc(100% - 24px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 10px;
+      border-radius: 24px;
+      background: rgba(9,19,36,0.82);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.28);
+      z-index: 9999;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #b8c7e8;
+      border: 1px solid transparent;
+      padding: 14px 10px;
+    }
+
+    .nav-btn.active {
+      color: white;
+      background: linear-gradient(135deg, rgba(78,168,255,0.22), rgba(255,95,178,0.22));
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    #lineChart, #radarChart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid,
+      .analysis-grid,
+      .mypage-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-core-area {
+        min-height: 460px;
+      }
+
+      .core-label h2 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <h1>Emotion Core</h1>
+      <p>感情を記録し、AIコアとして可視化する</p>
+    </header>
+
+    <main>
+      <section id="screen-home" class="screen active">
+        <div class="hero-core-area">
+          <canvas id="emotionCanvas" width="700" height="520"></canvas>
+          <div class="hero-overlay">
+            <div class="core-label">
+              <p class="small-label">AI EMOTION CORE</p>
+              <h2 id="coreTitle">未解析</h2>
+              <p id="coreSummary">感情を記録すると、中央に感情コアが生成されます。</p>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel">
+          <h2>今日の感情を記録</h2>
+          <form id="emotionForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="date">日付</label>
+                <input type="date" id="date" required>
+              </div>
+
+              <div class="form-group">
+                <label for="energy">元気度（1〜5）</label>
+                <input type="number" id="energy" min="1" max="5" required>
+              </div>
+
+              <div class="form-group">
+                <label for="stress">ストレス（1〜5）</label>
+                <input type="number" id="stress" min="1" max="5" required>
+              </div>
+
+              <div class="form-group">
+                <label for="fun">楽しさ（1〜5）</label>
+                <input type="number" id="fun" min="1" max="5" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="memo">ひとことメモ</label>
+              <textarea id="memo" rows="3" placeholder="例：今日は少し疲れたけど、友達と話して気分が上がった"></textarea>
+            </div>
+
+            <button type="submit">保存する</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="screen-analysis" class="screen">
+        <section class="panel">
+          <h2>感情の推移</h2>
+          <p class="panel-subtext">元気度・ストレス・楽しさを1つの折れ線グラフで表示</p>
+          <canvas id="lineChart" width="900" height="420"></canvas>
+        </section>
+
+        <section class="analysis-grid">
+          <section class="panel">
+            <h2>直近1週間の分析</h2>
+            <div id="weeklyAnalysis" class="analysis-text">
+              <p>まだ記録がありません。</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>1週間の感情バランス</h2>
+            <p class="panel-subtext">5つの分析指標をレーダーチャートで表示</p>
+            <canvas id="radarChart" width="420" height="420"></canvas>
+          </section>
+        </section>
+      </section>
+
+      <section id="screen-mypage" class="screen">
+        <section class="panel">
+          <h2>マイページ</h2>
+          <div class="mypage-grid">
+            <div class="status-card">
+              <p class="small-label">現在の感情コア</p>
+              <h3 id="mypageStatusTitle">未解析</h3>
+              <p id="mypageStatusText">データを記録すると表示されます。</p>
+            </div>
+
+            <div class="status-card">
+              <p class="small-label">最新メモ</p>
+              <h3>最近の記録</h3>
+              <p id="latestMemoText">まだメモがありません。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>記録一覧</h2>
+          <div id="recordList">
+            <p class="empty-message">まだ記録がありません。</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-target="screen-home">メイン</button>
+      <button type="button" class="nav-btn" data-target="screen-analysis">分析</button>
+      <button type="button" class="nav-btn" data-target="screen-mypage">マイページ</button>
+    </nav>
+  </div>
+
+  <script>
+    var form = document.getElementById("emotionForm");
+    var recordList = document.getElementById("recordList");
+
+    var coreTitle = document.getElementById("coreTitle");
+    var coreSummary = document.getElementById("coreSummary");
+
+    var mypageStatusTitle = document.getElementById("mypageStatusTitle");
+    var mypageStatusText = document.getElementById("mypageStatusText");
+    var latestMemoText = document.getElementById("latestMemoText");
+
+    var weeklyAnalysis = document.getElementById("weeklyAnalysis");
+
+    var navButtons = document.querySelectorAll(".nav-btn");
+    var screens = document.querySelectorAll(".screen");
+
+    var emotionCanvas = document.getElementById("emotionCanvas");
+    var emotionCtx = emotionCanvas.getContext("2d");
+
+    var lineChartCanvas = document.getElementById("lineChart");
+    var lineCtx = lineChartCanvas.getContext("2d");
+
+    var radarChartCanvas = document.getElementById("radarChart");
+    var radarCtx = radarChartCanvas.getContext("2d");
+
+    function getRecords() {
+      var data = localStorage.getItem("emotionRecords");
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem("emotionRecords", JSON.stringify(records));
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function mapValue(value, inMin, inMax, outMin, outMax) {
+      return outMin + ((value - inMin) / (inMax - inMin)) * (outMax - outMin);
+    }
+
+    function formatDate(dateString) {
+      var date = new Date(dateString);
+      if (isNaN(date)) return dateString;
+      return (date.getMonth() + 1) + "/" + date.getDate();
+    }
+
+    function getSortedRecords() {
+      return getRecords().slice().sort(function(a, b) {
+        return new Date(a.date) - new Date(b.date);
+      });
+    }
+
+    function getLastSevenRecords() {
+      return getSortedRecords().slice(-7);
+    }
+
+    function deleteRecord(index) {
+      var records = getRecords();
+      records.splice(index, 1);
+      saveRecords(records);
+      renderAll();
+    }
+
+    window.deleteRecord = deleteRecord;
+
+    function renderRecords() {
+      var records = getRecords();
+
+      if (records.length === 0) {
+        recordList.innerHTML = '<p class="empty-message">まだ記録がありません。</p>';
+        return;
+      }
+
+      var reversed = records.slice().reverse();
+      var html = "";
+
+      reversed.forEach(function(record) {
+        var originalIndex = records.findIndex(function(r) {
+          return r.date === record.date &&
+                 r.energy === record.energy &&
+                 r.stress === record.stress &&
+                 r.fun === record.fun &&
+                 r.memo === record.memo;
+        });
+
+        html += '<div class="record-item">';
+        html += '<h3>' + record.date + '</h3>';
+        html += '<p>元気度：' + record.energy + '</p>';
+        html += '<p>ストレス：' + record.stress + '</p>';
+        html += '<p>楽しさ：' + record.fun + '</p>';
+        html += '<p>メモ：' + (record.memo ? record.memo : "なし") + '</p>';
+        html += '<button type="button" class="delete-btn" onclick="deleteRecord(' + originalIndex + ')">この記録を削除</button>';
+        html += '</div>';
+      });
+
+      recordList.innerHTML = html;
+    }
+
+    var coreParams = {
+      energy: 3,
+      stress: 3,
+      fun: 3,
+      brightness: 0.85,
+      roughness: 0.18,
+      pulseSpeed: 0.02,
+      blobSize: 145,
+      hueA: 210,
+      hueB: 315,
+      hueC: 155
+    };
+
+    var coreTime = 0;
+
+    function getLatestRecord() {
+      var records = getSortedRecords();
+      return records.length ? records[records.length - 1] : null;
+    }
+
+    function updateCoreState() {
+      var latest = getLatestRecord();
+
+      if (!latest) {
+        coreTitle.textContent = "未解析";
+        coreSummary.textContent = "感情を記録すると、中央に感情コアが生成されます。";
+        mypageStatusTitle.textContent = "未解析";
+        mypageStatusText.textContent = "データを記録すると表示されます。";
+        latestMemoText.textContent = "まだメモがありません。";
+
+        coreParams = {
+          energy: 3,
+          stress: 3,
+          fun: 3,
+          brightness: 0.85,
+          roughness: 0.18,
+          pulseSpeed: 0.02,
+          blobSize: 145,
+          hueA: 210,
+          hueB: 315,
+          hueC: 155
+        };
+        return;
+      }
+
+      var energy = Number(latest.energy);
+      var stress = Number(latest.stress);
+      var fun = Number(latest.fun);
+
+      coreParams.energy = energy;
+      coreParams.stress = stress;
+      coreParams.fun = fun;
+
+      coreParams.brightness = mapValue(energy, 1, 5, 0.55, 1.25);
+      coreParams.roughness = mapValue(stress, 1, 5, 0.07, 0.38);
+      coreParams.pulseSpeed = mapValue(fun, 1, 5, 0.008, 0.045);
+      coreParams.blobSize = mapValue(energy, 1, 5, 118, 180);
+      coreParams.hueA = mapValue(energy, 1, 5, 285, 190);
+      coreParams.hueB = mapValue(stress, 1, 5, 220, 345);
+      coreParams.hueC = mapValue(fun, 1, 5, 115, 35);
+
+      var title = "";
+      var summary = "";
+
+      if (energy >= 4 && stress <= 2 && fun >= 4) {
+        title = "高活性の拡張コア";
+        summary = "元気と楽しさが強く、コア全体が明るく弾む状態です。";
+      } else if (stress >= 4 && energy <= 2) {
+        title = "高負荷の揺動コア";
+        summary = "ストレスの影響が強く、表面ノイズと不安定なゆらぎが目立ちます。";
+      } else if (energy >= 4) {
+        title = "上昇傾向の発光コア";
+        summary = "活力が高く、コアが上向きに膨張する傾向を示しています。";
+      } else if (fun >= 4) {
+        title = "弾性の高い遊動コア";
+        summary = "楽しさの影響で、内部の脈動が軽くリズミカルになっています。";
+      } else {
+        title = "混合状態の感情コア";
+        summary = "複数の感情が同時に存在し、なめらかな揺らぎとして現れています。";
+      }
+
+      coreTitle.textContent = title;
+      coreSummary.textContent = summary;
+      mypageStatusTitle.textContent = title;
+      mypageStatusText.textContent = summary;
+      latestMemoText.textContent = latest.memo ? latest.memo : "最新の記録にメモはありません。";
+    }
+
+    function drawCoreBackground(w, h) {
+      emotionCtx.clearRect(0, 0, w, h);
+
+      var bg = emotionCtx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.45);
+      bg.addColorStop(0, "rgba(80, 140, 255, 0.10)");
+      bg.addColorStop(0.45, "rgba(180, 70, 255, 0.06)");
+      bg.addColorStop(1, "rgba(0, 0, 0, 0)");
+      emotionCtx.fillStyle = bg;
+      emotionCtx.fillRect(0, 0, w, h);
+
+      for (var i = 0; i < 40; i++) {
+        var x = (Math.sin(coreTime * 0.2 + i * 12.3) * 0.5 + 0.5) * w;
+        var y = (Math.cos(coreTime * 0.16 + i * 7.1) * 0.5 + 0.5) * h;
+        var r = 1 + (i % 3);
+        emotionCtx.beginPath();
+        emotionCtx.fillStyle = "rgba(255,255,255," + (0.04 + (i % 5) * 0.01) + ")";
+        emotionCtx.arc(x, y, r, 0, Math.PI * 2);
+        emotionCtx.fill();
+      }
+    }
+
+    function drawCoreGlow(cx, cy, radius) {
+      var glow = emotionCtx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 2.1);
+      glow.addColorStop(0, "hsla(" + coreParams.hueA + ",95%,70%,0.24)");
+      glow.addColorStop(0.35, "hsla(" + coreParams.hueB + ",95%,60%,0.13)");
+      glow.addColorStop(1, "hsla(" + coreParams.hueC + ",95%,55%,0)");
+      emotionCtx.fillStyle = glow;
+      emotionCtx.beginPath();
+      emotionCtx.arc(cx, cy, radius * 2.1, 0, Math.PI * 2);
+      emotionCtx.fill();
+    }
+
+    function drawMainBlob(cx, cy, baseRadius, t) {
+      var points = 160;
+      var roughness = coreParams.roughness;
+      var pulse = Math.sin(t * (1.1 + coreParams.pulseSpeed * 25)) * 14;
+      var radius = baseRadius + pulse;
+
+      emotionCtx.beginPath();
+
+      for (var i = 0; i <= points; i++) {
+        var angle = (Math.PI * 2 * i) / points;
+        var n1 = Math.sin(angle * 3 + t * 1.2) * roughness * 32;
+        var n2 = Math.cos(angle * 6 - t * 0.9) * roughness * 18;
+        var n3 = Math.sin(angle * 11 + t * 1.7) * roughness * 11;
+        var dynamicRadius = radius + n1 + n2 + n3;
+
+        var x = cx + Math.cos(angle) * dynamicRadius;
+        var y = cy + Math.sin(angle) * dynamicRadius;
+
+        if (i === 0) emotionCtx.moveTo(x, y);
+        else emotionCtx.lineTo(x, y);
+      }
+
+      emotionCtx.closePath();
+
+      var centerLight = clamp(54 + coreParams.brightness * 22, 45, 86);
+      var midLight = clamp(40 + coreParams.brightness * 14, 34, 72);
+      var edgeLight = clamp(22 + coreParams.brightness * 8, 20, 54);
+
+      var g = emotionCtx.createRadialGradient(
+        cx - radius * 0.22,
+        cy - radius * 0.28,
+        radius * 0.1,
+        cx,
+        cy,
+        radius * 1.08
+      );
+
+      g.addColorStop(0, "hsla(" + coreParams.hueA + ",100%," + centerLight + "%,0.98)");
+      g.addColorStop(0.45, "hsla(" + coreParams.hueB + ",92%," + midLight + "%,0.96)");
+      g.addColorStop(1, "hsla(" + coreParams.hueC + ",96%," + edgeLight + "%,0.98)");
+
+      emotionCtx.shadowColor = "hsla(" + coreParams.hueB + ",100%,60%,0.35)";
+      emotionCtx.shadowBlur = 34;
+      emotionCtx.fillStyle = g;
+      emotionCtx.fill();
+      emotionCtx.shadowBlur = 0;
+    }
+
+    function drawInnerCore(cx, cy, baseRadius, t) {
+      for (var i = 0; i < 5; i++) {
+        var scale = 0.76 - i * 0.11;
+        var r = baseRadius * scale + Math.sin(t * 1.3 + i) * 5;
+        var offsetX = Math.cos(t * (0.8 + i * 0.1)) * (8 + i * 4);
+        var offsetY = Math.sin(t * (0.6 + i * 0.12)) * (7 + i * 3);
+        var alpha = 0.12 - i * 0.018;
+
+        var g = emotionCtx.createRadialGradient(
+          cx + offsetX - r * 0.18,
+          cy + offsetY - r * 0.22,
+          r * 0.08,
+          cx + offsetX,
+          cy + offsetY,
+          r
+        );
+
+        g.addColorStop(0, "hsla(" + coreParams.hueC + ",100%,80%," + (alpha + 0.04) + ")");
+        g.addColorStop(0.5, "hsla(" + coreParams.hueA + ",95%,62%," + alpha + ")");
+        g.addColorStop(1, "hsla(" + coreParams.hueB + ",95%,35%,0)");
+
+        emotionCtx.beginPath();
+        emotionCtx.fillStyle = g;
+        emotionCtx.arc(cx + offsetX, cy + offsetY, r, 0, Math.PI * 2);
+        emotionCtx.fill();
+      }
+    }
+
+    function drawSurfaceEnergy(cx, cy, baseRadius, t) {
+      var lineCount = 8 + coreParams.stress;
+
+      for (var i = 0; i < lineCount; i++) {
+        var baseAngle = (Math.PI * 2 * i) / lineCount + t * 0.08;
+
+        emotionCtx.beginPath();
+        emotionCtx.lineWidth = 1.2;
+        emotionCtx.strokeStyle = "hsla(" + (coreParams.hueA + i * 8) + ",95%,82%,0.12)";
+
+        for (var j = 0; j <= 36; j++) {
+          var p = j / 36;
+          var ang = baseAngle + Math.sin(t + p * 10 + i) * coreParams.roughness * 0.85;
+          var rr = baseRadius * (0.18 + p * 0.85) + Math.sin(t * 1.2 + p * 13 + i) * coreParams.fun * 2.8;
+
+          var x = cx + Math.cos(ang) * rr;
+          var y = cy + Math.sin(ang) * rr;
+
+          if (j === 0) emotionCtx.moveTo(x, y);
+          else emotionCtx.lineTo(x, y);
+        }
+
+        emotionCtx.stroke();
+      }
+    }
+
+    function drawOrbitParticles(cx, cy, baseRadius, t) {
+      var count = 26 + coreParams.stress * 4 + coreParams.fun * 2;
+
+      for (var i = 0; i < count; i++) {
+        var angle = (Math.PI * 2 * i) / count + t * 0.15 + (i % 3) * 0.1;
+        var dist = baseRadius * (0.78 + (i % 6) * 0.08) + Math.sin(t + i * 1.7) * 10;
+        var x = cx + Math.cos(angle) * dist;
+        var y = cy + Math.sin(angle) * dist;
+        var size = 1.2 + (i % 3) * 1.1;
+
+        emotionCtx.beginPath();
+        emotionCtx.fillStyle = "hsla(" + (coreParams.hueB + i * 5) + ",100%,76%,0.18)";
+        emotionCtx.arc(x, y, size, 0, Math.PI * 2);
+        emotionCtx.fill();
+      }
+    }
+
+    function drawEmotionCore() {
+      var w = emotionCanvas.width;
+      var h = emotionCanvas.height;
+      var cx = w / 2;
+      var cy = h / 2 + 18;
+      var baseRadius = coreParams.blobSize;
+
+      drawCoreBackground(w, h);
+      drawCoreGlow(cx, cy, baseRadius);
+      drawOrbitParticles(cx, cy, baseRadius, coreTime);
+      drawMainBlob(cx, cy, baseRadius, coreTime);
+      drawInnerCore(cx, cy, baseRadius, coreTime);
+      drawSurfaceEnergy(cx, cy, baseRadius, coreTime);
+
+      coreTime += 0.02 + coreParams.pulseSpeed * 0.35;
+      requestAnimationFrame(drawEmotionCore);
+    }
+
+    function drawAxes(ctx, width, height, padding) {
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, height - padding);
+      ctx.lineTo(width - padding, height - padding);
+      ctx.stroke();
+    }
+
+    function drawLineChart() {
+      var records = getSortedRecords();
+      var ctx = lineCtx;
+      var width = lineChartCanvas.width;
+      var height = lineChartCanvas.height;
+      var padding = 54;
+
+      ctx.clearRect(0, 0, width, height);
+
+      if (records.length === 0) {
+        ctx.fillStyle = "#b8c7e8";
+        ctx.font = "20px sans-serif";
+        ctx.fillText("まだ記録がありません。", 40, 60);
+        return;
+      }
+
+      drawAxes(ctx, width, height, padding);
+
+      for (var i = 1; i <= 5; i++) {
+        var y = height - padding - ((height - padding * 2) / 4) * (i - 1);
+        ctx.strokeStyle = "rgba(255,255,255,0.07)";
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(width - padding, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#9fb0d3";
+        ctx.font = "14px sans-serif";
+        ctx.fillText(String(6 - i), 26, y + 4);
+      }
+
+      var labels = records.map(function(r) { return formatDate(r.date); });
+      var maxIndex = Math.max(records.length - 1, 1);
+
+      labels.forEach(function(label, i) {
+        var x = padding + ((width - padding * 2) / maxIndex) * i;
+        ctx.fillStyle = "#9fb0d3";
+        ctx.font = "13px sans-serif";
+        ctx.fillText(label, x - 14, height - padding + 24);
+      });
+
+      var series = [
+        { key: "energy", color: "#59c3ff", label: "元気度" },
+        { key: "stress", color: "#ff6b9f", label: "ストレス" },
+        { key: "fun", color: "#ffd166", label: "楽しさ" }
+      ];
+
+      series.forEach(function(s) {
+        ctx.beginPath();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 3;
+
+        records.forEach(function(r, i) {
+          var value = Number(r[s.key]);
+          var x = padding + ((width - padding * 2) / maxIndex) * i;
+          var y = height - padding - ((value - 1) / 4) * (height - padding * 2);
+
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+
+        ctx.stroke();
+
+        records.forEach(function(r, i) {
+          var value = Number(r[s.key]);
+          var x = padding + ((width - padding * 2) / maxIndex) * i;
+          var y = height - padding - ((value - 1) / 4) * (height - padding * 2);
+
+          ctx.beginPath();
+          ctx.fillStyle = s.color;
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+
+      var legendX = width - 260;
+      var legendY = 28;
+
+      series.forEach(function(s, i) {
+        var x = legendX + i * 82;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(x, legendY, 16, 16);
+        ctx.fillStyle = "#d7e3ff";
+        ctx.font = "14px sans-serif";
+        ctx.fillText(s.label, x + 22, legendY + 13);
+      });
+    }
+
+    function average(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce(function(sum, v) { return sum + v; }, 0) / arr.length;
+    }
+
+    function calcWeeklyMetrics(records) {
+      if (!records.length) {
+        return {
+          vitality: 0,
+          stability: 0,
+          enjoyment: 0,
+          recovery: 0,
+          consistency: 0
+        };
+      }
+
+      var energyArr = records.map(function(r) { return Number(r.energy); });
+      var stressArr = records.map(function(r) { return Number(r.stress); });
+      var funArr = records.map(function(r) { return Number(r.fun); });
+
+      var avgEnergy = average(energyArr);
+      var avgStress = average(stressArr);
+      var avgFun = average(funArr);
+
+      var vitality = avgEnergy;
+      var stability = clamp(6 - avgStress, 1, 5);
+      var enjoyment = avgFun;
+
+      var firstHalf = records.slice(0, Math.ceil(records.length / 2));
+      var secondHalf = records.slice(Math.floor(records.length / 2));
+
+      var firstEnergy = average(firstHalf.map(function(r) { return Number(r.energy); }));
+      var secondEnergy = average(secondHalf.map(function(r) { return Number(r.energy); }));
+      var recovery = clamp(3 + (secondEnergy - firstEnergy), 1, 5);
+
+      var diffs = [];
+      for (var i = 1; i < records.length; i++) {
+        var prev = records[i - 1];
+        var curr = records[i];
+        var diff =
+          Math.abs(Number(curr.energy) - Number(prev.energy)) +
+          Math.abs(Number(curr.stress) - Number(prev.stress)) +
+          Math.abs(Number(curr.fun) - Number(prev.fun));
+        diffs.push(diff / 3);
+      }
+
+      var avgDiff = diffs.length ? average(diffs) : 0;
+      var consistency = clamp(5 - avgDiff, 1, 5);
+
+      return {
+        vitality: vitality,
+        stability: stability,
+        enjoyment: enjoyment,
+        recovery: recovery,
+        consistency: consistency
+      };
+    }
+
+    function drawRadarChart() {
+      var records = getLastSevenRecords();
+      var ctx = radarCtx;
+      var w = radarChartCanvas.width;
+      var h = radarChartCanvas.height;
+      var cx = w / 2;
+      var cy = h / 2;
+      var maxR = 145;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (records.length === 0) {
+        ctx.fillStyle = "#b8c7e8";
+        ctx.font = "18px sans-serif";
+        ctx.fillText("まだ記録がありません。", 80, 50);
+        return;
+      }
+
+      var metrics = calcWeeklyMetrics(records);
+      var labels = [
+        { name: "活力", value: metrics.vitality },
+        { name: "安定性", value: metrics.stability },
+        { name: "楽しさ", value: metrics.enjoyment },
+        { name: "回復傾向", value: metrics.recovery },
+        { name: "変動性", value: metrics.consistency }
+      ];
+
+      for (var layer = 1; layer <= 5; layer++) {
+        var r = (maxR / 5) * layer;
+        ctx.beginPath();
+        for (var i = 0; i < 5; i++) {
+          var angle = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+          var x = cx + Math.cos(angle) * r;
+          var y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.stroke();
+      }
+
+      for (var j = 0; j < 5; j++) {
+        var angle2 = -Math.PI / 2 + (Math.PI * 2 * j) / 5;
+        var x2 = cx + Math.cos(angle2) * maxR;
+        var y2 = cy + Math.sin(angle2) * maxR;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.stroke();
+
+        var labelX = cx + Math.cos(angle2) * (maxR + 30);
+        var labelY = cy + Math.sin(angle2) * (maxR + 20);
+        ctx.fillStyle = "#d8e3ff";
+        ctx.font = "16px sans-serif";
+        ctx.fillText(labels[j].name, labelX - 26, labelY);
+      }
+
+      ctx.beginPath();
+      labels.forEach(function(item, i) {
+        var angle = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+        var r = (item.value / 5) * maxR;
+        var x = cx + Math.cos(angle) * r;
+        var y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(95,191,255,0.22)";
+      ctx.strokeStyle = "#73d0ff";
+      ctx.lineWidth = 3;
+      ctx.fill();
+      ctx.stroke();
+
+      labels.forEach(function(item, i) {
+        var angle = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+        var r = (item.value / 5) * maxR;
+        var x = cx + Math.cos(angle) * r;
+        var y = cy + Math.sin(angle) * r;
+        ctx.beginPath();
+        ctx.fillStyle = "#ffd166";
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function renderWeeklyAnalysis() {
+      var records = getLastSevenRecords();
+
+      if (records.length === 0) {
+        weeklyAnalysis.innerHTML = "<p>まだ記録がありません。</p>";
+        return;
+      }
+
+      var metrics = calcWeeklyMetrics(records);
+
+      var avgEnergy = average(records.map(function(r) { return Number(r.energy); }));
+      var avgStress = average(records.map(function(r) { return Number(r.stress); }));
+      var avgFun = average(records.map(function(r) { return Number(r.fun); }));
+
+      var overall = "";
+      if (avgEnergy >= 4 && avgStress <= 2) {
+        overall = "この1週間は比較的安定していて、活力のある状態が続いています。";
+      } else if (avgStress >= 4) {
+        overall = "この1週間はストレス負荷が高めで、気分の波も出やすい状態です。";
+      } else if (avgFun >= 4) {
+        overall = "この1週間は楽しさが気分を支えていて、全体的に前向きな傾向があります。";
+      } else {
+        overall = "この1週間は感情が混ざり合っていて、日ごとの差が見られます。";
+      }
+
+      var recoveryText = "";
+      if (metrics.recovery >= 4) {
+        recoveryText = "週の後半に向けて元気度が上がる回復傾向が見られます。";
+      } else if (metrics.recovery <= 2) {
+        recoveryText = "週の後半にやや疲れがたまりやすい流れがあります。";
+      } else {
+        recoveryText = "週の前半と後半で大きな変化はなく、緩やかな推移です。";
+      }
+
+      var consistencyText = "";
+      if (metrics.consistency >= 4) {
+        consistencyText = "感情の変動は比較的穏やかで、安定して過ごせています。";
+      } else if (metrics.consistency <= 2) {
+        consistencyText = "感情の変動が大きく、日によってコンディション差が出ています。";
+      } else {
+        consistencyText = "感情の波はあるものの、極端ではありません。";
+      }
+
+      var html = "";
+      html += "<p><strong>総評：</strong>" + overall + "</p>";
+      html += "<p><strong>平均元気度：</strong>" + avgEnergy.toFixed(2) + "</p>";
+      html += "<p><strong>平均ストレス：</strong>" + avgStress.toFixed(2) + "</p>";
+      html += "<p><strong>平均楽しさ：</strong>" + avgFun.toFixed(2) + "</p>";
+      html += "<p><strong>回復傾向：</strong>" + recoveryText + "</p>";
+      html += "<p><strong>変動性：</strong>" + consistencyText + "</p>";
+      weeklyAnalysis.innerHTML = html;
+    }
+
+    function switchScreen(targetId) {
+      screens.forEach(function(screen) {
+        if (screen.id === targetId) {
+          screen.classList.add("active");
+        } else {
+          screen.classList.remove("active");
+        }
+      });
+
+      navButtons.forEach(function(btn) {
+        if (btn.getAttribute("data-target") === targetId) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    navButtons.forEach(function(btn) {
+      btn.addEventListener("click", function(event) {
+        event.preventDefault();
+        var target = btn.getAttribute("data-target");
+        switchScreen(target);
+      });
+    });
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      var date = document.getElementById("date").value;
+      var energy = Number(document.getElementById("energy").value);
+      var stress = Number(document.getElementById("stress").value);
+      var fun = Number(document.getElementById("fun").value);
+      var memo = document.getElementById("memo").value;
+
+      if (!date || !energy || !stress || !fun) {
+        alert("必須項目を入力してください。");
+        return;
+      }
+
+      if (energy < 1 || energy > 5 || stress < 1 || stress > 5 || fun < 1 || fun > 5) {
+        alert("感情の数値は1〜5で入力してください。");
+        return;
+      }
+
+      var records = getRecords();
+      records.push({
+        date: date,
+        energy: energy,
+        stress: stress,
+        fun: fun,
+        memo: memo
+      });
+      saveRecords(records);
+
+      form.reset();
+      renderAll();
+    });
+
+    function renderAll() {
+      updateCoreState();
+      renderRecords();
+      drawLineChart();
+      drawRadarChart();
+      renderWeeklyAnalysis();
+    }
+
+    renderAll();
+    drawEmotionCore();
+  </script>
+</body>
+</html>
